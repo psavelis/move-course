@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package move_service;
+
+// ---------------------------------------------------------------------------
+// Service
+// ---------------------------------------------------------------------------
+
+service MoveService {
+    // Liveness probe.
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+
+    // Fetch an on-chain object by its hex ID.
+    rpc GetObject(GetObjectRequest) returns (GetObjectResponse);
+
+    // Query the SUI balance for an address.
+    rpc GetBalance(GetBalanceRequest) returns (GetBalanceResponse);
+
+    // Dry-run a Move function call without submitting a transaction.
+    rpc DryRunMoveCall(DryRunMoveCallRequest) returns (DryRunMoveCallResponse);
+
+    // Query events emitted by a transaction digest.
+    rpc GetEvents(GetEventsRequest) returns (GetEventsResponse);
+}
+
+// ---------------------------------------------------------------------------
+// HealthCheck
+// ---------------------------------------------------------------------------
+
+message HealthCheckRequest {}
+
+message HealthCheckResponse {
+    bool ok = 1;
+    string sui_node_version = 2;
+}
+
+// ---------------------------------------------------------------------------
+// GetObject
+// ---------------------------------------------------------------------------
+
+message GetObjectRequest {
+    // Hex-encoded object ID, e.g. "0xabc123..."
+    string object_id = 1;
+}
+
+message GetObjectResponse {
+    string object_id = 1;
+    string object_type = 2;
+    string owner = 3;
+    // JSON-encoded Move struct content.
+    string content_json = 4;
+}
+
+// ---------------------------------------------------------------------------
+// GetBalance
+// ---------------------------------------------------------------------------
+
+message GetBalanceRequest {
+    // Hex-encoded Sui address.
+    string address = 1;
+}
+
+message GetBalanceResponse {
+    // Total balance in MIST (1 SUI = 10^9 MIST).
+    uint64 total_balance_mist = 1;
+    uint32 coin_object_count = 2;
+}
+
+// ---------------------------------------------------------------------------
+// DryRunMoveCall
+// ---------------------------------------------------------------------------
+
+message DryRunMoveCallRequest {
+    string sender = 1;
+    string package_id = 2;
+    string module_name = 3;
+    string function_name = 4;
+    repeated string type_arguments = 5;
+    // JSON-encoded call arguments.
+    repeated string arguments = 6;
+    uint64 gas_budget = 7;
+}
+
+message DryRunMoveCallResponse {
+    bool success = 1;
+    string status = 2;
+    uint64 gas_used = 3;
+    // JSON-encoded effects.
+    string effects_json = 4;
+}
+
+// ---------------------------------------------------------------------------
+// GetEvents
+// ---------------------------------------------------------------------------
+
+message GetEventsRequest {
+    // Transaction digest to fetch events from.
+    string transaction_digest = 1;
+}
+
+message EventInfo {
+    string event_type = 1;
+    // JSON-encoded event data.
+    string data_json = 2;
+    string sender = 3;
+}
+
+message GetEventsResponse {
+    repeated EventInfo events = 1;
+}

@@ -1,0 +1,20 @@
+# Move build artifacts
+build/
+.move/
+
+# Rust
+target/
+
+# IDE
+.idea/
+*.swp
+*.swo
+.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
